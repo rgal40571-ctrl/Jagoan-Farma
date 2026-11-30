@@ -58,7 +58,17 @@
         .grid-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
         label { display: block; font-weight: 700; font-size: 0.88rem; margin-bottom: 5px; }
         input, select { width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid #d5cfc2; font-size: 0.95rem; background: #fcfbf8; margin-bottom: 12px; }
-        pre { background: #172521; color: #f4f7f5; padding: 16px; border-radius: 14px; white-space: pre-wrap; font-size: 0.88rem; margin: 12px 0 16px; }
+        .checkout-items-box {
+            margin: 12px 0 18px; padding: 14px 16px; border-radius: 16px;
+            background: #fcfbf8; border: 1px solid var(--border);
+        }
+        .checkout-item-line {
+            display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+            padding: 8px 0; border-bottom: 1px dashed #e6e1d6; font-size: 0.92rem;
+        }
+        .checkout-item-line:last-child { border-bottom: none; }
+        .summary-line { display: flex; justify-content: space-between; margin: 7px 0; font-size: 0.92rem; }
+        .total-line { display: flex; justify-content: space-between; margin-top: 10px; padding-top: 10px; border-top: 2px solid var(--border); font-size: 1.05rem; font-weight: 800; color: var(--accent); }
         .btn { padding: 10px 16px; border-radius: 12px; border: none; font-weight: 700; cursor: pointer; font-size: 0.92rem; margin-right: 8px; margin-bottom: 8px; }
         .btn-add { background: var(--accent-soft); color: var(--accent); margin: 0; }
         .btn-wa { background: #1d9a4c; color: #fff; }
@@ -69,7 +79,7 @@
 </head>
 <body>
 <div class="promo-bar">
-    Panduan Rawatan Terukur & Pemulihan Cedera • <span>Cek Takaran & Kirim Pesanan Langsung ke WhatsApp</span>
+    Panduan Rawatan Terukur & Pemulihan Cedera • <span>Kirim Pesanan Langsung ke WhatsApp 0857-9046-2722</span>
 </div>
 
 <div class="wrap">
@@ -111,44 +121,40 @@
     </section>
 
     <section class="plugin-box">
-        <span class="pill-gold">PLUGIN GENERATOR STRUK & CHECKOUT WHATSAPP</span>
+        <span class="pill-gold">CHECKOUT WHATSAPP</span>
         <h2>Kirim Format Pesanan Langsung ke WhatsApp</h2>
+
+        <h3 style="font-size:1rem; margin:8px 0 4px; color:var(--accent);">Daftar Item Pesanan</h3>
+        <div class="checkout-items-box" id="rawatanItemSummary"></div>
+
         <div class="grid-form">
             <div>
                 <label for="nama">Nama Pembeli</label>
-                <input type="text" id="nama" placeholder="Contoh: Mas Rama" oninput="updateStruk()">
+                <input type="text" id="nama" placeholder="Contoh: Mas Rama">
             </div>
-            <div>
-                <label for="waAdmin">No. WA Toko (Format 628...)</label>
-                <input type="text" id="waAdmin" value="6281234567890" oninput="updateStruk()">
-            </div>
-        </div>
-        <label for="alamat">Alamat Lengkap Pengiriman</label>
-        <input type="text" id="alamat" placeholder="Jl. ... Kec. ... Kab/Kota ..." oninput="updateStruk()">
-        <div class="grid-form">
             <div>
                 <label for="bayar">Metode Pembayaran</label>
-                <select id="bayar" onchange="updateStruk()">
+                <select id="bayar">
                     <option value="QRIS / E-Wallet">QRIS / E-Wallet (GoPay, OVO, DANA)</option>
                     <option value="Transfer Bank (BCA/BRI/Mandiri)">Transfer Bank (BCA / BRI / Mandiri)</option>
                     <option value="COD (Bayar di Tempat)">COD (Bayar di Tempat)</option>
                 </select>
             </div>
-            <div>
-                <label for="catatan">Catatan Tambahan</label>
-                <input type="text" id="catatan" placeholder="Contoh: Packing dus & bubble tebal" oninput="updateStruk()">
-            </div>
         </div>
-        <strong>Preview Struk Pesanan:</strong>
-        <pre id="strukPreview"></pre>
-        <button type="button" class="btn btn-wa" onclick="kirimWhatsApp()">Kirim ke WhatsApp</button>
-        <button type="button" class="btn btn-copy" onclick="salinStruk()">Salin Teks</button>
+        <label for="alamat">Alamat Lengkap Pengiriman</label>
+        <input type="text" id="alamat" placeholder="Jl. ... Kec. ... Kab/Kota ...">
+        <label for="catatan">Catatan Tambahan</label>
+        <input type="text" id="catatan" placeholder="Contoh: Packing dus & bubble tebal">
+
+        <button type="button" class="btn btn-wa" onclick="kirimWhatsApp()">Pesan & Kirim ke WhatsApp (085790462722)</button>
+        <button type="button" class="btn btn-copy" onclick="salinStruk()">Salin Ringkasan Order</button>
         <button type="button" class="btn btn-clear" onclick="kosongkanKeranjang()">Kosongkan Keranjang</button>
     </section>
 </div>
 
 <script>
 const KURS_USD = 16000;
+const NO_WA_TOKO = "6285790462722";
 const produkRawatan = [
     { id: "p2", nama: "Obat Ayam Full Power (100 Tablet)", harga: 95000, beratGram: 150, img: "2.jpeg", isi: "Isi: 1 botol/kemasan 100 tablet bersegel untuk pemulihan kondisi & daya tahan ternak." },
     { id: "p1", nama: "Suplemen Cair Ternak Ayam 15ml", harga: 135000, beratGram: 120, img: "3.jpeg", isi: "Isi: Botol suplemen cair 15ml untuk stamina, daya tahan tubuh, dan pertumbuhan ayam." },
@@ -173,7 +179,7 @@ function tambahProdukRawatan(id) {
     const ada = cart.find(i => i.id === id);
     if (ada) ada.qty += 1; else cart.push({ id: prod.id, nama: prod.nama, harga: prod.harga, beratGram: prod.beratGram, qty: 1, catatan: "" });
     saveCart(cart);
-    document.getElementById("toastRawatan").textContent = `✓ "${prod.nama}" ditambahkan ke struk pesanan di bawah!`;
+    document.getElementById("toastRawatan").textContent = `✓ "${prod.nama}" ditambahkan ke daftar pesanan di bawah!`;
 }
 
 function renderProdukRawatan() {
@@ -192,9 +198,42 @@ function renderProdukRawatan() {
     `).join("");
 }
 
+function renderOrderItemsSummary() {
+    const cart = getCart();
+    const summary = JSON.parse(localStorage.getItem("jf_order_summary") || '{"subtotal":0,"ongkir":0,"grandTotal":0,"wilayah":"Pulau Jawa (Tarif mulai Rp 15.000/kg)"}');
+    const subtotalHitung = cart.reduce((acc, i) => acc + i.harga * i.qty, 0);
+    const subtotal = subtotalHitung || summary.subtotal || 0;
+    const ongkir = summary.ongkir || 0;
+    const grandTotal = subtotal + ongkir;
+    const box = document.getElementById("rawatanItemSummary");
+
+    if (!cart.length) {
+        box.innerHTML = `<p style="color:var(--muted); font-size:0.9rem;">Belum ada item di pesanan. Klik <strong>+ Tambah</strong> di atas atau pilih di Katalog.</p>`;
+        return;
+    }
+
+    box.innerHTML = `
+        ${cart.map((i, idx) => `
+            <div class="checkout-item-line">
+                <div><strong>${idx + 1}. ${i.nama}</strong> <span style="color:var(--muted);">(${i.qty}x)</span></div>
+                <strong style="color:#b4690e;">${formatHarga(i.harga * i.qty)}</strong>
+            </div>
+        `).join("")}
+        <div class="summary-line" style="margin-top:8px; padding-top:8px; border-top:1px solid #e6e1d6;">
+            <span>Subtotal</span><strong>${formatHarga(subtotal)}</strong>
+        </div>
+        <div class="summary-line">
+            <span>Est. Ongkir</span><strong>${formatHarga(ongkir)}</strong>
+        </div>
+        <div class="total-line">
+            <span>Total Bayar</span><span>${formatHarga(grandTotal)}</span>
+        </div>
+    `;
+}
+
 function buatTeksOrder() {
     const cart = getCart();
-    const summary = JSON.parse(localStorage.getItem("jf_order_summary") || '{"subtotal":0,"ongkir":0,"grandTotal":0,"wilayah":"Kirim Pulau Jawa (Rp 15.000/kg)"}');
+    const summary = JSON.parse(localStorage.getItem("jf_order_summary") || '{"subtotal":0,"ongkir":0,"grandTotal":0,"wilayah":"Pulau Jawa (Tarif mulai Rp 15.000/kg)"}');
     const subtotalHitung = cart.reduce((acc, i) => acc + i.harga * i.qty, 0);
     const subtotal = subtotalHitung || summary.subtotal || 0;
     const ongkir = summary.ongkir || 0;
@@ -220,9 +259,15 @@ function buatTeksOrder() {
         `Catatan: ${catatan}`
     ].join("\n");
 }
-function updateStruk() { document.getElementById("strukPreview").textContent = buatTeksOrder(); }
-function kirimWhatsApp() { window.open(`https://wa.me/${document.getElementById("waAdmin").value.replace(/[^0-9]/g, "")}?text=${encodeURIComponent(buatTeksOrder())}`, "_blank"); }
-function salinStruk() { navigator.clipboard.writeText(buatTeksOrder()); alert("Format pesanan berhasil disalin!"); }
+
+function kirimWhatsApp() {
+    if (getCart().length === 0) {
+        alert("Tambahkan minimal 1 item obat terlebih dahulu.");
+        return;
+    }
+    window.location.href = `https://wa.me/${NO_WA_TOKO}?text=${encodeURIComponent(buatTeksOrder())}`;
+}
+function salinStruk() { navigator.clipboard.writeText(buatTeksOrder()); alert("Ringkasan pesanan berhasil disalin!"); }
 function kosongkanKeranjang() { localStorage.removeItem("jf_cart"); localStorage.removeItem("jf_order_summary"); renderAll(); }
 
 function renderAll() {
@@ -230,7 +275,7 @@ function renderAll() {
     document.getElementById("navCartLink").textContent = `Keranjang (${totalQty})`;
     document.getElementById("currToggle").textContent = (localStorage.getItem("jf_currency") || "IDR") === "IDR" ? "IDR (Rp)" : "USD ($)";
     renderProdukRawatan();
-    updateStruk();
+    renderOrderItemsSummary();
 }
 renderAll();
 </script>
