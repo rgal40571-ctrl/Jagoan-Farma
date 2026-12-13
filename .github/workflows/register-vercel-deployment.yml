@@ -1,0 +1,55 @@
+name: Register Vercel deployment
+
+on:
+  status:
+
+permissions:
+  contents: read
+  deployments: write
+
+jobs:
+  register:
+    if: github.event.state == 'success' && github.event.context == 'Vercel – jagoan-farma-uumv' && github.event.target_url != ''
+    runs-on: ubuntu-latest
+    steps:
+      - name: Add successful Vercel deployment to GitHub
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const targetUrl = context.payload.target_url;
+            const environment = "vercel-production";
+            const { data: deployments } = await github.rest.repos.listDeployments({
+              owner,
+              repo,
+              ref: context.sha,
+              environment,
+              per_page: 100,
+            });
+
+            if (deployments.some(deployment => deployment.payload?.vercelTargetUrl === targetUrl)) {
+              core.info("This Vercel deployment is already registered.");
+              return;
+            }
+
+            const { data: deployment } = await github.rest.repos.createDeployment({
+              owner,
+              repo,
+              ref: context.sha,
+              environment,
+              description: "Vercel production deployment",
+              auto_merge: false,
+              required_contexts: [],
+              production_environment: true,
+              payload: { vercelTargetUrl: targetUrl },
+            });
+
+            await github.rest.repos.createDeploymentStatus({
+              owner,
+              repo,
+              deployment_id: deployment.id,
+              state: "success",
+              environment_url: "https://jagoan-farma-uumv.vercel.app",
+              log_url: targetUrl,
+              description: "Vercel deployment completed",
+            });
