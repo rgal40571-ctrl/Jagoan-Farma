@@ -192,6 +192,25 @@
 
 <script>
 const KURS_USD = 16000;
+const STORAGE_PREFIX = "jagoanfarma:";
+const jfStorage = {
+    getItem(key) { return window.localStorage.getItem(STORAGE_PREFIX + key); },
+    setItem(key, value) { window.localStorage.setItem(STORAGE_PREFIX + key, value); },
+    removeItem(key) { window.localStorage.removeItem(STORAGE_PREFIX + key); }
+};
+function readStorageJson(key, fallback) {
+    try {
+        const value = JSON.parse(jfStorage.getItem(key));
+        if (Array.isArray(fallback)) return Array.isArray(value) ? value : fallback;
+        if (fallback && typeof fallback === "object") {
+            return value && typeof value === "object" && !Array.isArray(value) ? value : fallback;
+        }
+        return value === null ? fallback : value;
+    } catch {
+        jfStorage.removeItem(key);
+        return fallback;
+    }
+}
 const defaultProduk = [
     {
         id: "p1", kategori: "Suplemen Cair", nama: "Suplemen Cair Ternak Ayam 15ml", harga: 135000, beratGram: 120, stok: 24,
@@ -216,46 +235,46 @@ const defaultProduk = [
 ];
 
 function getProdukList() {
-    const saved = JSON.parse(localStorage.getItem("jf_products_v2") || "null");
-    if (!saved) {
-        localStorage.setItem("jf_products_v2", JSON.stringify(defaultProduk));
+    const saved = readStorageJson("jf_products_v2", null);
+    if (!Array.isArray(saved)) {
+        jfStorage.setItem("jf_products_v2", JSON.stringify(defaultProduk));
         return defaultProduk;
     }
     return saved;
 }
 
 function getPhotosOverride() {
-    return JSON.parse(localStorage.getItem("jf_custom_photos") || "{}");
+    return readStorageJson("jf_custom_photos", {});
 }
 
 function formatHarga(rp) {
-    const curr = localStorage.getItem("jf_currency") || "IDR";
+    const curr = jfStorage.getItem("jf_currency") || "IDR";
     if (curr === "USD") return "$" + (rp / KURS_USD).toFixed(2);
     return "Rp " + rp.toLocaleString("id-ID");
 }
 
 function toggleCurrency() {
-    const curr = localStorage.getItem("jf_currency") || "IDR";
-    localStorage.setItem("jf_currency", curr === "IDR" ? "USD" : "IDR");
+    const curr = jfStorage.getItem("jf_currency") || "IDR";
+    jfStorage.setItem("jf_currency", curr === "IDR" ? "USD" : "IDR");
     renderAll();
 }
 
 function updateBadgeCart() {
-    const cart = JSON.parse(localStorage.getItem("jf_cart") || "[]");
+    const cart = readStorageJson("jf_cart", []);
     const totalQty = cart.reduce((a, b) => a + b.qty, 0);
     document.getElementById("navCartLink").textContent = `Keranjang (${totalQty})`;
-    document.getElementById("currToggle").textContent = (localStorage.getItem("jf_currency") || "IDR") === "IDR" ? "IDR (Rp)" : "USD ($)";
+    document.getElementById("currToggle").textContent = (jfStorage.getItem("jf_currency") || "IDR") === "IDR" ? "IDR (Rp)" : "USD ($)";
 }
 
 function tambahKeKeranjangById(id) {
     const list = getProdukList();
     const item = list.find(p => p.id === id);
     if (!item) return;
-    const cart = JSON.parse(localStorage.getItem("jf_cart") || "[]");
+    const cart = readStorageJson("jf_cart", []);
     const found = cart.find(c => c.id === id);
     if (found) found.qty += 1;
     else cart.push({ id: item.id, nama: item.nama, harga: item.harga, beratGram: item.beratGram, qty: 1, catatan: "" });
-    localStorage.setItem("jf_cart", JSON.stringify(cart));
+    jfStorage.setItem("jf_cart", JSON.stringify(cart));
     updateBadgeCart();
 }
 

@@ -138,6 +138,25 @@
 
 <script>
 const KURS_USD = 16000;
+const STORAGE_PREFIX = "jagoanfarma:";
+const jfStorage = {
+    getItem(key) { return window.localStorage.getItem(STORAGE_PREFIX + key); },
+    setItem(key, value) { window.localStorage.setItem(STORAGE_PREFIX + key, value); },
+    removeItem(key) { window.localStorage.removeItem(STORAGE_PREFIX + key); }
+};
+function readStorageJson(key, fallback) {
+    try {
+        const value = JSON.parse(jfStorage.getItem(key));
+        if (Array.isArray(fallback)) return Array.isArray(value) ? value : fallback;
+        if (fallback && typeof fallback === "object") {
+            return value && typeof value === "object" && !Array.isArray(value) ? value : fallback;
+        }
+        return value === null ? fallback : value;
+    } catch {
+        jfStorage.removeItem(key);
+        return fallback;
+    }
+}
 const dataObat = {
     stamina: { id: "p1", nama: "Suplemen Cair Ternak Ayam 15ml", harga: 135000, beratGram: 120, img: "3.jpeg", aturan: (kg, fase) => fase === "laga" ? `Berikan sekitar <strong>${Math.max(4, Math.round(kg * 1.8))} tetes</strong> langsung ke paruh 30 menit sebelum laga (${kg} kg).` : `Berikan sekitar <strong>${Math.max(2, Math.round(kg * 1))} tetes</strong> pagi hari setelah dijemur (${kg} kg).` },
     ngorok: { id: "p2", nama: "Obat Ayam Full Power (100 Tablet)", harga: 95000, beratGram: 150, img: "2.jpeg", aturan: (kg, fase) => `Fase <strong>${fase}</strong>: berikan <strong>${kg >= 2.5 ? "1 tablet" : "1/2 tablet"}</strong> sesuai aturan pakai selama 3–5 hari (${kg} kg), isolasi ayam bergejala.` },
@@ -147,22 +166,22 @@ const dataObat = {
 let aktif = dataObat.ngorok;
 
 function formatHarga(rp) {
-    return (localStorage.getItem("jf_currency") || "IDR") === "USD" ? "$" + (rp / KURS_USD).toFixed(2) : "Rp " + rp.toLocaleString("id-ID");
+    return (jfStorage.getItem("jf_currency") || "IDR") === "USD" ? "$" + (rp / KURS_USD).toFixed(2) : "Rp " + rp.toLocaleString("id-ID");
 }
 function toggleCurrency() {
-    localStorage.setItem("jf_currency", (localStorage.getItem("jf_currency") || "IDR") === "IDR" ? "USD" : "IDR");
+    jfStorage.setItem("jf_currency", (jfStorage.getItem("jf_currency") || "IDR") === "IDR" ? "USD" : "IDR");
     updateBadge(); hitungDosis();
 }
 function updateBadge() {
-    const totalQty = JSON.parse(localStorage.getItem("jf_cart") || "[]").reduce((a, b) => a + b.qty, 0);
+    const totalQty = readStorageJson("jf_cart", []).reduce((a, b) => a + b.qty, 0);
     document.getElementById("navCartLink").textContent = `Keranjang (${totalQty})`;
-    document.getElementById("currToggle").textContent = (localStorage.getItem("jf_currency") || "IDR") === "IDR" ? "IDR (Rp)" : "USD ($)";
+    document.getElementById("currToggle").textContent = (jfStorage.getItem("jf_currency") || "IDR") === "IDR" ? "IDR (Rp)" : "USD ($)";
 }
 function hitungDosis() {
     const item = dataObat[document.getElementById("kondisi").value];
     const berat = parseFloat(document.getElementById("berat").value) || 2.5;
     const fase = document.getElementById("fase").value;
-    const photos = JSON.parse(localStorage.getItem("jf_custom_photos") || "{}");
+    const photos = readStorageJson("jf_custom_photos", {});
     aktif = item;
     document.getElementById("fotoObat").src = photos[item.id] || item.img;
     document.getElementById("namaObat").textContent = item.nama;
@@ -171,10 +190,10 @@ function hitungDosis() {
     document.getElementById("toastMsg").textContent = "";
 }
 function tambahRekomendasiKeKeranjang() {
-    const cart = JSON.parse(localStorage.getItem("jf_cart") || "[]");
+    const cart = readStorageJson("jf_cart", []);
     const found = cart.find(x => x.id === aktif.id);
     if (found) found.qty += 1; else cart.push({ id: aktif.id, nama: aktif.nama, harga: aktif.harga, beratGram: aktif.beratGram, qty: 1, catatan: "" });
-    localStorage.setItem("jf_cart", JSON.stringify(cart));
+    jfStorage.setItem("jf_cart", JSON.stringify(cart));
     updateBadge();
     document.getElementById("toastMsg").textContent = "✓ Masuk ke keranjang!";
 }

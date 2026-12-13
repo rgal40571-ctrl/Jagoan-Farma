@@ -147,6 +147,25 @@
 
 <script>
 const KURS_USD = 16000;
+const STORAGE_PREFIX = "jagoanfarma:";
+const jfStorage = {
+    getItem(key) { return window.localStorage.getItem(STORAGE_PREFIX + key); },
+    setItem(key, value) { window.localStorage.setItem(STORAGE_PREFIX + key, value); },
+    removeItem(key) { window.localStorage.removeItem(STORAGE_PREFIX + key); }
+};
+function readStorageJson(key, fallback) {
+    try {
+        const value = JSON.parse(jfStorage.getItem(key));
+        if (Array.isArray(fallback)) return Array.isArray(value) ? value : fallback;
+        if (fallback && typeof fallback === "object") {
+            return value && typeof value === "object" && !Array.isArray(value) ? value : fallback;
+        }
+        return value === null ? fallback : value;
+    } catch {
+        jfStorage.removeItem(key);
+        return fallback;
+    }
+}
 const defaultProduk = [
     { id: "p1", kategori: "Suplemen Cair", nama: "Suplemen Cair Ternak Ayam 15ml", harga: 135000, beratGram: 120, stok: 24, img: "3.jpeg", desc: "Suplemen tetes 15ml untuk daya tahan tubuh, stamina optimal, dan pertumbuhan ternak ayam." },
     { id: "p2", kategori: "Obat & Stamina", nama: "Obat Ayam Full Power (100 Tablet)", harga: 95000, beratGram: 150, stok: 35, img: "2.jpeg", desc: "Tablet bersegel untuk membantu mengatasi penyakit, memulihkan kondisi, dan menjaga stamina ternak." },
@@ -157,20 +176,20 @@ const defaultProduk = [
 let kategoriAktif = "Semua";
 
 function getProdukList() {
-    const saved = JSON.parse(localStorage.getItem("jf_products_v2") || "null");
-    if (!saved) { localStorage.setItem("jf_products_v2", JSON.stringify(defaultProduk)); return defaultProduk; }
+    const saved = readStorageJson("jf_products_v2", null);
+    if (!Array.isArray(saved)) { jfStorage.setItem("jf_products_v2", JSON.stringify(defaultProduk)); return defaultProduk; }
     return saved;
 }
-function getPhotosOverride() { return JSON.parse(localStorage.getItem("jf_custom_photos") || "{}"); }
+function getPhotosOverride() { return readStorageJson("jf_custom_photos", {}); }
 function formatHarga(rp) {
-    return (localStorage.getItem("jf_currency") || "IDR") === "USD" ? "$" + (rp / KURS_USD).toFixed(2) : "Rp " + rp.toLocaleString("id-ID");
+    return (jfStorage.getItem("jf_currency") || "IDR") === "USD" ? "$" + (rp / KURS_USD).toFixed(2) : "Rp " + rp.toLocaleString("id-ID");
 }
 function toggleCurrency() {
-    localStorage.setItem("jf_currency", (localStorage.getItem("jf_currency") || "IDR") === "IDR" ? "USD" : "IDR");
+    jfStorage.setItem("jf_currency", (jfStorage.getItem("jf_currency") || "IDR") === "IDR" ? "USD" : "IDR");
     renderCatalog(); renderCart();
 }
-function getCart() { return JSON.parse(localStorage.getItem("jf_cart") || "[]"); }
-function saveCart(cart) { localStorage.setItem("jf_cart", JSON.stringify(cart)); renderCart(); }
+function getCart() { return readStorageJson("jf_cart", []); }
+function saveCart(cart) { jfStorage.setItem("jf_cart", JSON.stringify(cart)); renderCart(); }
 
 function tambahItem(id, catatan = "") {
     const prod = getProdukList().find(p => p.id === id);
@@ -238,7 +257,7 @@ function renderCart() {
     const cart = getCart();
     const totalQty = cart.reduce((a, b) => a + b.qty, 0);
     document.getElementById("navCartLink").textContent = `Keranjang (${totalQty})`;
-    document.getElementById("currToggle").textContent = (localStorage.getItem("jf_currency") || "IDR") === "IDR" ? "IDR (Rp)" : "USD ($)";
+    document.getElementById("currToggle").textContent = (jfStorage.getItem("jf_currency") || "IDR") === "IDR" ? "IDR (Rp)" : "USD ($)";
 
     document.getElementById("cartList").innerHTML = cart.length === 0
         ? `<p style="color:var(--muted); font-size:0.88rem;">Keranjang masih kosong. Klik <strong>+ Tambah</strong> pada produk di sebelah kiri.</p>`
@@ -269,7 +288,7 @@ function renderCart() {
     document.getElementById("subtotalText").textContent = formatHarga(subtotal);
     document.getElementById("ongkirText").textContent = formatHarga(ongkir);
     document.getElementById("grandTotalText").textContent = formatHarga(grandTotal);
-    localStorage.setItem("jf_order_summary", JSON.stringify({ wilayah: sel.options[sel.selectedIndex].text, subtotal, ongkir, grandTotal, totalGram }));
+    jfStorage.setItem("jf_order_summary", JSON.stringify({ wilayah: sel.options[sel.selectedIndex].text, subtotal, ongkir, grandTotal, totalGram }));
 }
 
 function lanjutCheckout() {

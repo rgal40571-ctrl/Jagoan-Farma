@@ -160,6 +160,25 @@
 <script>
 const KURS_USD = 16000;
 const NO_WA_TOKO = "6285790462722";
+const STORAGE_PREFIX = "jagoanfarma:";
+const jfStorage = {
+    getItem(key) { return window.localStorage.getItem(STORAGE_PREFIX + key); },
+    setItem(key, value) { window.localStorage.setItem(STORAGE_PREFIX + key, value); },
+    removeItem(key) { window.localStorage.removeItem(STORAGE_PREFIX + key); }
+};
+function readStorageJson(key, fallback) {
+    try {
+        const value = JSON.parse(jfStorage.getItem(key));
+        if (Array.isArray(fallback)) return Array.isArray(value) ? value : fallback;
+        if (fallback && typeof fallback === "object") {
+            return value && typeof value === "object" && !Array.isArray(value) ? value : fallback;
+        }
+        return value === null ? fallback : value;
+    } catch {
+        jfStorage.removeItem(key);
+        return fallback;
+    }
+}
 const itemCepat = [
     { id: "p1", nama: "Suplemen Cair Ternak Ayam 15ml", harga: 135000, beratGram: 120, img: "3.jpeg", isi: "1 botol tetes 15ml untuk stamina & daya tahan" },
     { id: "p2", nama: "Obat Ayam Full Power (100 Tablet)", harga: 95000, beratGram: 150, img: "2.jpeg", isi: "1 kemasan 100 tablet bersegel untuk pemulihan & stamina" },
@@ -168,14 +187,14 @@ const itemCepat = [
 ];
 
 function formatHarga(rp) {
-    return (localStorage.getItem("jf_currency") || "IDR") === "USD" ? "$" + (rp / KURS_USD).toFixed(2) : "Rp " + rp.toLocaleString("id-ID");
+    return (jfStorage.getItem("jf_currency") || "IDR") === "USD" ? "$" + (rp / KURS_USD).toFixed(2) : "Rp " + rp.toLocaleString("id-ID");
 }
 function toggleCurrency() {
-    localStorage.setItem("jf_currency", (localStorage.getItem("jf_currency") || "IDR") === "IDR" ? "USD" : "IDR");
+    jfStorage.setItem("jf_currency", (jfStorage.getItem("jf_currency") || "IDR") === "IDR" ? "USD" : "IDR");
     renderQuickAdd(); renderCart();
 }
-function getCart() { return JSON.parse(localStorage.getItem("jf_cart") || "[]"); }
-function saveCart(cart) { localStorage.setItem("jf_cart", JSON.stringify(cart)); renderCart(); }
+function getCart() { return readStorageJson("jf_cart", []); }
+function saveCart(cart) { jfStorage.setItem("jf_cart", JSON.stringify(cart)); renderCart(); }
 
 function tambahCepat(id) {
     const prod = itemCepat.find(p => p.id === id);
@@ -191,7 +210,7 @@ function ubahQty(id, delta) {
 }
 
 function renderQuickAdd() {
-    const photos = JSON.parse(localStorage.getItem("jf_custom_photos") || "{}");
+    const photos = readStorageJson("jf_custom_photos", {});
     document.getElementById("quickAddList").innerHTML = itemCepat.map(p => `
         <div class="quick-add-row">
             <div class="quick-left">
@@ -243,7 +262,7 @@ function renderCart() {
     const cart = getCart();
     const totalQty = cart.reduce((a, b) => a + b.qty, 0);
     document.getElementById("navCartLink").textContent = `Keranjang (${totalQty})`;
-    document.getElementById("currToggle").textContent = (localStorage.getItem("jf_currency") || "IDR") === "IDR" ? "IDR (Rp)" : "USD ($)";
+    document.getElementById("currToggle").textContent = (jfStorage.getItem("jf_currency") || "IDR") === "IDR" ? "IDR (Rp)" : "USD ($)";
 
     document.getElementById("cartList").innerHTML = cart.length === 0
         ? `<p style="color:var(--muted);">Keranjang kosong. Tekan <strong>+ Tambah</strong> di atas atau pilih di <a href="katalog.html" style="text-decoration:underline; font-weight:700;">Katalog Obat</a>.</p>`
@@ -275,13 +294,13 @@ function renderCart() {
     document.getElementById("subtotalText").textContent = formatHarga(subtotal);
     document.getElementById("ongkirText").textContent = formatHarga(ongkir);
     document.getElementById("grandTotalText").textContent = formatHarga(grandTotal);
-    localStorage.setItem("jf_order_summary", JSON.stringify(summary));
+    jfStorage.setItem("jf_order_summary", JSON.stringify(summary));
     renderCheckoutItems(cart, summary);
 }
 
 function buatTeksOrder() {
     const cart = getCart();
-    const summary = JSON.parse(localStorage.getItem("jf_order_summary") || '{"subtotal":0,"ongkir":0,"grandTotal":0,"wilayah":"Pulau Jawa (Tarif mulai Rp 15.000/kg)"}');
+    const summary = readStorageJson("jf_order_summary", { subtotal: 0, ongkir: 0, grandTotal: 0, wilayah: "Pulau Jawa (Tarif mulai Rp 15.000/kg)" });
     const nama = document.getElementById("nama").value.trim() || "(Belum diisi)";
     const alamat = document.getElementById("alamat").value.trim() || "(Belum diisi)";
     const bayar = document.getElementById("bayar").value;
@@ -308,9 +327,9 @@ function buatTeksOrder() {
 
 function catatOrderKeAdmin() {
     const cart = getCart();
-    const summary = JSON.parse(localStorage.getItem("jf_order_summary") || '{"subtotal":0,"ongkir":0,"grandTotal":0,"wilayah":"-"}');
+    const summary = readStorageJson("jf_order_summary", { subtotal: 0, ongkir: 0, grandTotal: 0, wilayah: "-" });
     if (cart.length === 0) return;
-    const orders = JSON.parse(localStorage.getItem("jf_orders") || "[]");
+    const orders = readStorageJson("jf_orders", []);
     orders.unshift({
         kode: "ORD-" + Math.floor(1000 + Math.random() * 9000),
         waktu: new Date().toLocaleString("id-ID"),
@@ -320,7 +339,7 @@ function catatOrderKeAdmin() {
         status: "Menunggu Konfirmasi WA",
         items: cart.map(i => `${i.nama} (${i.qty}x)`).join(", ")
     });
-    localStorage.setItem("jf_orders", JSON.stringify(orders));
+    jfStorage.setItem("jf_orders", JSON.stringify(orders));
     document.getElementById("orderSavedNote").textContent = "✓ Mengalihkan ke WhatsApp 0857-9046-2722...";
 }
 
@@ -334,7 +353,7 @@ function kirimWhatsApp() {
     window.location.href = waUrl;
 }
 function salinStruk() { navigator.clipboard.writeText(buatTeksOrder()); alert("Ringkasan pesanan berhasil disalin!"); }
-function kosongkanKeranjang() { localStorage.removeItem("jf_cart"); localStorage.removeItem("jf_order_summary"); renderCart(); }
+function kosongkanKeranjang() { jfStorage.removeItem("jf_cart"); jfStorage.removeItem("jf_order_summary"); renderCart(); }
 
 renderQuickAdd();
 renderCart();
