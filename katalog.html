@@ -171,7 +171,9 @@ const defaultProduk = [
     { id: "p1", kategori: "Suplemen Cair", nama: "Suplemen Cair Ternak Ayam 15ml", harga: 135000, beratGram: 120, stok: 24, img: "3.jpeg", desc: "Suplemen tetes 15ml untuk daya tahan tubuh, stamina optimal, dan pertumbuhan ternak ayam." },
     { id: "p2", kategori: "Obat & Stamina", nama: "Obat Ayam Full Power (100 Tablet)", harga: 95000, beratGram: 150, stok: 35, img: "2.jpeg", desc: "Tablet bersegel untuk membantu mengatasi penyakit, memulihkan kondisi, dan menjaga stamina ternak." },
     { id: "p3", kategori: "Vitamin Tablet", nama: "Suplemen Ternak Ayam (12 Tablet)", harga: 45000, beratGram: 80, stok: 30, img: "1.jpeg", desc: "Tablet suplemen untuk daya tahan tubuh, pertumbuhan, dan produktivitas ayam agar lebih sehat dan tangguh." },
-    { id: "p4", kategori: "Calcium & B-Complex", nama: "Calcium + B-Complex (Avibone 10 Kapsul)", harga: 80000, beratGram: 100, stok: 28, img: "4.jpeg", desc: "Membantu mencegah penyakit pada ayam, meningkatkan daya tahan tubuh, dan mempercepat kesembuhan." }
+    { id: "p4", kategori: "Calcium & B-Complex", nama: "Calcium + B-Complex (Avibone 10 Kapsul)", harga: 80000, beratGram: 100, stok: 28, img: "4.jpeg", desc: "Membantu mencegah penyakit pada ayam, meningkatkan daya tahan tubuh, dan mempercepat kesembuhan." },
+    { id: "p5", kategori: "Suplemen Cair", nama: "Mineral dan Kalsium Ayam 1 Liter", harga: 45000, beratGram: 1100, img: "mineral-kalsium-ayam-1l.jpeg", desc: "Suplemen mineral dan kalsium cair 1 liter untuk mendukung kekuatan tulang dan cangkang serta produktivitas ayam." },
+    { id: "p6", kategori: "Suplemen Cair", nama: "Elektrolit Ayam 1 Liter", harga: 40000, beratGram: 1100, img: "elektrolit-ayam-1l.jpeg", desc: "Suplemen elektrolit cair 1 liter untuk membantu menjaga keseimbangan cairan dan elektrolit pada ayam." }
 ];
 
 let kategoriAktif = "Semua";
@@ -179,7 +181,13 @@ let kategoriAktif = "Semua";
 function getProdukList() {
     const saved = readStorageJson("jf_products_v2", null);
     if (!Array.isArray(saved)) { jfStorage.setItem("jf_products_v2", JSON.stringify(defaultProduk)); return defaultProduk; }
-    return saved;
+    const newProducts = defaultProduk.filter(product =>
+        (product.id === "p5" || product.id === "p6") && !saved.some(savedProduct => savedProduct.id === product.id)
+    );
+    if (newProducts.length === 0) return saved;
+    const merged = [...saved, ...newProducts];
+    jfStorage.setItem("jf_products_v2", JSON.stringify(merged));
+    return merged;
 }
 function getPhotosOverride() { return readStorageJson("jf_custom_photos", {}); }
 function formatHarga(rp) {
