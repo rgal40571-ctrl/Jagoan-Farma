@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jagoan Farma - Pengaduan Pelanggan</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="promo-bar">
+        Pelayanan Pelanggan Jagoan Farma • <span>Pengaduan ditangani secara responsif dan tertata</span>
+    </div>
+
+    <div class="wrap">
+        <header class="topbar">
+            <a href="beranda.html" class="brand">
+                <div class="brand-badge">JF</div>
+                <div>JAGOAN<span>FARMA</span></div>
+            </a>
+            <nav class="nav">
+                <a href="beranda.html">Beranda</a>
+                <a href="katalog.html">Katalog Obat</a>
+                <a href="panduan_rawatan.html">Rawatan & Luka</a>
+                <a href="informasi_penyakit.html">Penyakit & Nutrisi</a>
+                <a href="pengaduan.html" class="active">Pengaduan</a>
+                <a href="checkout.html" id="navCartLink">Keranjang (0)</a>
+            </nav>
+        </header>
+
+        <section class="page-hero">
+            <span class="pill-gold">LAYANAN PENGADUAN PELANGGAN</span>
+            <h1>Sampaikan Kendala Anda dengan Jelas</h1>
+            <p>Laporkan masalah pesanan, produk, pengiriman, atau pelayanan agar tim Jagoan Farma dapat menindaklanjutinya dengan tepat.</p>
+        </section>
+
+        <div class="complaint-layout">
+            <section class="plugin-box">
+                <span class="pill-gold">FORMULIR PENGADUAN</span>
+                <h2 style="color:var(--accent); margin-bottom:18px;">Detail Laporan</h2>
+
+                <form id="complaintForm" class="complaint-form">
+                    <div>
+                        <label for="complaintName">Nama Lengkap</label>
+                        <input type="text" id="complaintName" placeholder="Masukkan nama Anda" required>
+                    </div>
+                    <div>
+                        <label for="complaintPhone">Nomor WhatsApp</label>
+                        <input type="tel" id="complaintPhone" placeholder="Contoh: 0812..." required>
+                    </div>
+                    <div>
+                        <label for="complaintCategory">Kategori Pengaduan</label>
+                        <select id="complaintCategory" required>
+                            <option value="">Pilih kategori</option>
+                            <option value="Produk tidak sesuai">Produk tidak sesuai</option>
+                            <option value="Pengiriman terlambat">Pengiriman terlambat</option>
+                            <option value="Kemasan atau produk rusak">Kemasan atau produk rusak</option>
+                            <option value="Pesanan belum diterima">Pesanan belum diterima</option>
+                            <option value="Pembayaran atau refund">Pembayaran atau refund</option>
+                            <option value="Pelayanan pelanggan">Pelayanan pelanggan</option>
+                            <option value="Lainnya">Lainnya</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="complaintOrder">Nomor Pesanan <span style="color:var(--muted);">(opsional)</span></label>
+                        <input type="text" id="complaintOrder" placeholder="Contoh: JF-20261214-001">
+                    </div>
+                    <div class="full">
+                        <label for="complaintSubject">Judul Pengaduan</label>
+                        <input type="text" id="complaintSubject" placeholder="Ringkasan singkat masalah" required>
+                    </div>
+                    <div class="full">
+                        <label for="complaintMessage">Ceritakan Kejadian</label>
+                        <textarea id="complaintMessage" placeholder="Tuliskan kronologi, tanggal kejadian, dan harapan penyelesaian Anda." required></textarea>
+                    </div>
+                    <div class="full">
+                        <label for="complaintFile">Lampiran Bukti <span style="color:var(--muted);">(opsional)</span></label>
+                        <input class="file-input" type="file" id="complaintFile" accept="image/*,.pdf">
+                    </div>
+                    <div class="full check-row">
+                        <input type="checkbox" id="complaintConsent" required>
+                        <label for="complaintConsent" style="margin:0; font-weight:600;">
+                            Saya memastikan data yang disampaikan benar dan dapat digunakan untuk proses tindak lanjut.
+                        </label>
+                    </div>
+                    <div class="full">
+                        <button type="submit" class="btn btn-wa complaint-submit">Kirim Pengaduan ke WhatsApp</button>
+                        <div id="complaintStatus" class="complaint-status" role="status"></div>
+                    </div>
+                </form>
+            </section>
+
+            <aside class="card complaint-aside">
+                <div class="contact-card">
+                    <h3>Informasi Pelayanan</h3>
+                    <p style="color:var(--muted); font-size:0.88rem;">
+                        Sertakan bukti foto atau video agar pengaduan dapat diproses lebih cepat.
+                    </p>
+                    <div class="contact-list">
+                        <div class="contact-item"><strong>WA</strong><span>0857-9046-2722</span></div>
+                        <div class="contact-item"><strong>Jam</strong><span>Senin - Sabtu, 08.00 - 17.00 WIB</span></div>
+                        <div class="contact-item"><strong>Respon</strong><span>Umumnya 1 x 24 jam kerja</span></div>
+                    </div>
+                    <a class="btn btn-soft complaint-submit" href="checkout.html">Lihat Pesanan & Keranjang</a>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_PREFIX = "jagoanfarma:";
+        function updateCartCount() {
+            try {
+                const cart = JSON.parse(localStorage.getItem(STORAGE_PREFIX + "jf_cart")) || [];
+                const count = cart.reduce((sum, item) => sum + (Number(item.qty) || 0), 0);
+                const link = document.getElementById("navCartLink");
+                if (link) link.textContent = "Keranjang (" + count + ")";
+            } catch (_) {}
+        }
+
+        document.getElementById("complaintForm").addEventListener("submit", function (event) {
+            event.preventDefault();
+
+            const name = document.getElementById("complaintName").value.trim();
+            const phone = document.getElementById("complaintPhone").value.trim();
+            const category = document.getElementById("complaintCategory").value;
+            const order = document.getElementById("complaintOrder").value.trim() || "-";
+            const subject = document.getElementById("complaintSubject").value.trim();
+            const message = document.getElementById("complaintMessage").value.trim();
+            const fileInput = document.getElementById("complaintFile");
+            const fileName = fileInput.files.length ? fileInput.files[0].name : "Tidak ada lampiran";
+
+            const report = {
+                name,
+                phone,
+                category,
+                order,
+                subject,
+                message,
+                fileName,
+                createdAt: new Date().toISOString()
+            };
+            localStorage.setItem(STORAGE_PREFIX + "jf_latest_complaint", JSON.stringify(report));
+
+            const text =
+                "*PENGADUAN PELANGGAN JAGOAN FARMA*\n\n" +
+                "*Nama:* " + name + "\n" +
+                "*Nomor WhatsApp:* " + phone + "\n" +
+                "*Kategori:* " + category + "\n" +
+                "*Nomor Pesanan:* " + order + "\n" +
+                "*Judul:* " + subject + "\n" +
+                "*Lampiran:* " + fileName + "\n\n" +
+                "*Detail:* \n" + message + "\n\n" +
+                "Mohon ditindaklanjuti. Terima kasih.";
+
+            document.getElementById("complaintStatus").textContent =
+                "Pengaduan siap dikirim. Lampiran file perlu dikirim terpisah di WhatsApp.";
+            window.open("https://wa.me/6285790462722?text=" + encodeURIComponent(text), "_blank", "noopener");
+        });
+
+        updateCartCount();
+    </script>
+</body>
+</html>
