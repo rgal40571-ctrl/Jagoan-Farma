@@ -146,6 +146,13 @@
     <section class="plugin-box">
         <span class="pill-gold">LANGKAH 3 • KIRIM PESANAN</span>
         <h2>Isi data dan kirim ke WhatsApp</h2>
+        <div class="checkout-items-box" id="orderNumberPanel" role="status" aria-live="polite">
+            <strong>Nomor Pesanan:</strong>
+            <span id="orderNumberValue">Tambahkan produk ke keranjang untuk membuat nomor pesanan.</span>
+            <p style="color:var(--muted); font-size:0.86rem; margin-top:6px;">
+                Nomor ini akan disertakan di WhatsApp dan tersimpan untuk formulir pengaduan setelah pesanan dikirim.
+            </p>
+        </div>
 
         <h3 style="font-size:1rem; margin:8px 0 4px; color:var(--accent);">Ringkasan Item Pesanan</h3>
         <div class="checkout-items-box" id="checkoutItemSummary"></div>
@@ -173,7 +180,7 @@
         <button type="button" class="btn btn-copy" onclick="salinStruk()">Salin Ringkasan Order</button>
         <button type="button" class="btn btn-clear" onclick="kosongkanKeranjang()">Kosongkan Keranjang</button>
         <div class="saved-note" id="orderSavedNote" role="status" aria-live="polite">
-            Nomor pesanan akan dibuat otomatis saat pesanan dikirim.
+            Nomor pesanan ditampilkan di atas dan akan tersimpan untuk pengaduan setelah dikirim.
         </div>
     </section>
 </div>
@@ -306,6 +313,8 @@ function renderCart() {
     document.getElementById("ongkirText").textContent = formatHarga(ongkir);
     document.getElementById("grandTotalText").textContent = formatHarga(grandTotal);
     jfStorage.setItem("jf_order_summary", JSON.stringify(summary));
+    if (cart.length) getOrderCode();
+    else updateOrderNumberDisplay("");
     renderCheckoutItems(cart, summary);
 }
 
@@ -332,23 +341,28 @@ function getOrderFingerprint() {
             catatan: item.catatan || ""
         })),
         wilayah: summary.wilayah || "",
-        total: Number(summary.grandTotal) || 0,
-        nama: document.getElementById("nama").value.trim(),
-        alamat: document.getElementById("alamat").value.trim(),
-        bayar: document.getElementById("bayar").value,
-        catatanPembeli: document.getElementById("catatan").value.trim()
+        total: Number(summary.grandTotal) || 0
     });
+}
+
+function updateOrderNumberDisplay(kode) {
+    const orderNumberValue = document.getElementById("orderNumberValue");
+    if (orderNumberValue) {
+        orderNumberValue.textContent = kode || "Tambahkan produk ke keranjang untuk membuat nomor pesanan.";
+    }
 }
 
 function getOrderCode() {
     const fingerprint = getOrderFingerprint();
     const activeOrder = readStorageJson("jf_active_order", null);
     if (activeOrder && activeOrder.kode && activeOrder.fingerprint === fingerprint) {
+        updateOrderNumberDisplay(activeOrder.kode);
         return activeOrder.kode;
     }
 
     const kode = buatNomorPesanan();
     jfStorage.setItem("jf_active_order", JSON.stringify({ kode, fingerprint }));
+    updateOrderNumberDisplay(kode);
     return kode;
 }
 
