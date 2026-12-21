@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+        const setLayoutViewportWidth = () => {
+            document.documentElement.style.setProperty("--layout-viewport-width", `${document.documentElement.clientWidth}px`);
+        };
+        setLayoutViewportWidth();
+        new ResizeObserver(setLayoutViewportWidth).observe(document.documentElement);
+        window.addEventListener("resize", setLayoutViewportWidth);
+    </script>
+    <title>Jagoan Farma — Panduan Perawatan & Kesehatan Unggas</title>
+    <style>
+        :root {
+            --bg: #f6f4ef; --surface: #ffffff; --ink: #172521; --muted: #5b6863;
+            --accent: #1e4d3b; --accent-dark: #133327; --accent-soft: #e6efe9;
+            --gold: #c88a2b; --gold-soft: #fdf3e2; --border: #e3dfd5;
+            --shadow: 0 10px 28px rgba(23, 37, 33, 0.06);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.7; }
+        a { color: inherit; text-decoration: none; }
+        .promo-bar { background: var(--accent-dark); color: #f4efe4; text-align: center; font-size: 0.84rem; padding: 8px 14px; font-weight: 600; }
+        .promo-bar span { color: #f0be6b; }
+        .wrap { max-width: 1020px; margin: 0 auto; padding: 20px 18px 64px; }
+        .topbar {
+            display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px;
+            padding: 14px 20px; background: var(--surface); border: 1px solid var(--border);
+            border-radius: 18px; margin-bottom: 22px; box-shadow: var(--shadow);
+        }
+        .brand { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 1.22rem; color: var(--accent); }
+        .nav { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+        .nav a { padding: 7px 13px; border-radius: 999px; font-size: 0.89rem; font-weight: 600; color: var(--muted); }
+        .nav a:hover, .nav a.active { background: var(--accent-soft); color: var(--accent); }
+        .curr-btn { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--gold); background: var(--gold-soft); color: #8c5a10; font-weight: 800; font-size: 0.82rem; cursor: pointer; }
+
+        .page-hero {
+            border-radius: 22px; overflow: hidden; margin-bottom: 22px; color: #fff; padding: 32px 28px;
+            background: linear-gradient(100deg, rgba(19, 51, 39, 0.93) 0%, rgba(30, 77, 59, 0.82) 60%, rgba(23, 37, 33, 0.55) 100%),
+                        url('https://images.unsplash.com/photo-1516467508483-a7212febe31a?auto=format&fit=crop&w=1200&q=80') center/cover no-repeat;
+            box-shadow: var(--shadow);
+        }
+        .page-hero h1 { font-size: clamp(1.5rem, 3vw, 2.05rem); margin-bottom: 8px; }
+        .page-hero p { color: #e2ede7; max-width: 640px; }
+
+        .info-panel { background: var(--surface); border: 1px solid var(--border); border-radius: 22px; padding: 24px; margin-bottom: 22px; box-shadow: var(--shadow); }
+        .info-panel h2 { font-size: 1.15rem; margin: 14px 0 6px; color: var(--accent); }
+        .info-panel h2:first-child { margin-top: 0; }
+        ul { padding-left: 20px; }
+        li { margin-bottom: 6px; }
+
+        .plugin-box { background: var(--surface); border: 2px solid #e5d2ad; border-radius: 22px; padding: 26px; margin-bottom: 22px; box-shadow: var(--shadow); }
+        .pill-gold { display: inline-block; background: var(--gold-soft); color: #9c6615; padding: 4px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 800; margin-bottom: 10px; }
+        .item-card {
+            display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px;
+            padding: 14px; margin-top: 12px; border: 1px solid var(--border); border-radius: 16px; background: #fcfbf8;
+        }
+        .item-left { display: flex; gap: 14px; align-items: center; flex: 1; min-width: 240px; }
+        .item-left img { width: 76px; height: 76px; border-radius: 12px; object-fit: cover; flex-shrink: 0; }
+        .item-meta { font-size: 0.85rem; color: var(--muted); margin-top: 4px; }
+        .price { font-weight: 800; color: #b4690e; }
+        .grid-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+        label { display: block; font-weight: 700; font-size: 0.88rem; margin-bottom: 5px; }
+        input, select { width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid #d5cfc2; font-size: 0.95rem; background: #fcfbf8; margin-bottom: 12px; }
+        .checkout-items-box {
+            margin: 12px 0 18px; padding: 14px 16px; border-radius: 16px;
+            background: #fcfbf8; border: 1px solid var(--border);
+        }
+        .checkout-item-line {
+            display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+            padding: 8px 0; border-bottom: 1px dashed #e6e1d6; font-size: 0.92rem;
+        }
+        .checkout-item-line:last-child { border-bottom: none; }
+        .summary-line { display: flex; justify-content: space-between; margin: 7px 0; font-size: 0.92rem; }
+        .total-line { display: flex; justify-content: space-between; margin-top: 10px; padding-top: 10px; border-top: 2px solid var(--border); font-size: 1.05rem; font-weight: 800; color: var(--accent); }
+        .btn { padding: 10px 16px; border-radius: 12px; border: none; font-weight: 700; cursor: pointer; font-size: 0.92rem; margin-right: 8px; margin-bottom: 8px; }
+        .btn-add { background: var(--accent-soft); color: var(--accent); margin: 0; }
+        .btn-wa { background: #1d9a4c; color: #fff; }
+        .btn-copy { background: var(--gold); color: #fff; }
+        .btn-clear { background: #ece8de; color: var(--ink); }
+        .toast { font-size: 0.88rem; font-weight: 700; color: var(--accent); margin-top: 10px; min-height: 20px; }
+    </style>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="promo-bar">
+    Panduan Perawatan & Kesehatan Unggas • <span>Produk tersedia di Katalog Jagoan Farma</span>
+</div>
+
+<div class="wrap">
+    <header class="topbar">
+        <a href="beranda.html" class="brand"><img class="brand-logo" src="jagoan-farma-logo.png" alt="Jagoan Farma - Apotek & Nutrisi Unggas"></a>
+        <nav class="nav">
+            <a href="beranda.html">Beranda</a>
+            <a href="tentang_kami.html">Tentang Kami</a>
+            <a href="katalog.html">Katalog Obat</a>
+            <a href="panduan_rawatan.html" class="active">Rawatan & Luka</a>
+            <a href="informasi_penyakit.html">Penyakit & Nutrisi</a>
+            <a href="pengaduan.html">Pengaduan</a>
+            <a href="checkout.html" id="navCartLink">Keranjang (0)</a>
+            <button type="button" class="curr-btn" id="currToggle" onclick="toggleCurrency()">IDR (Rp)</button>
+        </nav>
+        <div class="header-actions">
+            <a href="checkout.html" class="header-cart" aria-label="Buka keranjang">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M3 4h2l2.2 10.2a2 2 0 0 0 2 1.6h7.9a2 2 0 0 0 1.9-1.4L21 8H7"></path>
+                    <circle cx="9.5" cy="19" r="1"></circle>
+                    <circle cx="18" cy="19" r="1"></circle>
+                </svg>
+                <span class="header-cart-label">Keranjang</span>
+                <span class="header-cart-count">0</span>
+            </a>
+        </div>
+    </header>
+
+    <section class="page-hero" data-hero-photo="rawatan-hero.jpeg">
+        <span class="hero-tag">PANDUAN KESEHATAN UNGGAS</span>
+        <h1>Rawatan & Luka: utamakan kesehatan dan pemulihan</h1>
+        <p>Panduan umum untuk perawatan harian dan pertolongan awal. Kenali tanda bahaya, konsultasikan kondisi sakit kepada dokter hewan, dan gunakan produk sesuai petunjuk kemasan.</p>
+        <div class="care-hero-actions">
+            <a class="btn btn-light" href="#produk-rawatan">Lihat Produk Perawatan</a>
+            <a class="btn btn-soft" href="katalog.html">Buka Katalog Lengkap</a>
+        </div>
+    </section>
+
+    <section class="info-panel">
+        <h2>Perawatan harian yang mendukung kesehatan</h2>
+        <ul>
+            <li>Sediakan air minum bersih, pakan seimbang, ventilasi baik, dan kandang yang kering serta rutin dibersihkan.</li>
+            <li>Amati nafsu makan, aktivitas, pernapasan, kotoran, dan kondisi kulit setiap hari agar perubahan cepat diketahui.</li>
+        </ul>
+        <h2>Pertolongan awal untuk luka ringan</h2>
+        <ul>
+            <li>Pisahkan unggas yang terluka dari kelompoknya dengan aman, lalu jaga area istirahat tetap bersih dan tenang.</li>
+            <li>Bersihkan luka ringan secara lembut menggunakan air bersih atau larutan saline steril. Hindari obat manusia atau antibiotik tanpa arahan dokter hewan.</li>
+            <li>Untuk luka dalam, perdarahan yang tidak berhenti, mata terkena, sulit bernapas, atau unggas tampak sangat lemah, segera hubungi dokter hewan.</li>
+        </ul>
+        <div class="care-notice" role="note">
+            <strong>Catatan penting:</strong> Panduan ini bersifat umum dan bukan diagnosis atau pengganti pemeriksaan dokter hewan. Suplemen bukan pengganti penanganan medis; ikuti label dan jangan mencampur produk tanpa saran profesional.
+        </div>
+    </section>
+
+    <section class="plugin-box" id="produk-rawatan">
+        <span class="pill-gold">LANGKAH 1 • PILIH PRODUK PERAWATAN</span>
+        <h2>Produk perawatan yang tersedia</h2>
+        <p class="care-product-copy">Daftar berikut memakai nama, foto, dan harga yang sama dengan katalog. Pilih produk hanya jika sesuai kebutuhan dan petunjuk pada kemasan.</p>
+        <div id="rawatanProdukList"></div>
+        <div class="care-hero-actions">
+            <a class="btn btn-wa" href="#keranjang-ringkas">Lihat Keranjang</a>
+            <a class="btn btn-soft" href="katalog.html">Jelajahi Semua Produk</a>
+        </div>
+        <div class="toast" id="toastRawatan"></div>
+    </section>
+
+    <section class="plugin-box" id="keranjang-ringkas">
+        <span class="pill-gold">LANGKAH 2 • KERANJANG BERSAMA</span>
+        <h2>Produk dari panduan masuk ke keranjang bersama</h2>
+        <p class="care-product-copy">Periksa pilihan produk di sini. Untuk mengubah jumlah, memilih pengiriman, mengisi data, dan mengirim pesanan, lanjutkan ke satu halaman checkout.</p>
+        <div class="checkout-items-box" id="rawatanItemSummary"></div>
+        <a class="btn btn-wa" href="checkout.html">Lanjut ke Keranjang & Checkout</a>
+    </section>
+</div>
+
+<script>
+const KURS_USD = 16000;
+const STORAGE_PREFIX = "jagoanfarma:";
+const jfStorage = {
+    getItem(key) { return window.localStorage.getItem(STORAGE_PREFIX + key); },
+    setItem(key, value) { window.localStorage.setItem(STORAGE_PREFIX + key, value); },
+    removeItem(key) { window.localStorage.removeItem(STORAGE_PREFIX + key); }
+};
+function readStorageJson(key, fallback) {
+    try {
+        const value = JSON.parse(jfStorage.getItem(key));
+        if (Array.isArray(fallback)) return Array.isArray(value) ? value : fallback;
+        if (fallback && typeof fallback === "object") {
+            return value && typeof value === "object" && !Array.isArray(value) ? value : fallback;
+        }
+        return value === null ? fallback : value;
+    } catch {
+        jfStorage.removeItem(key);
+        return fallback;
+    }
+}
+const defaultProdukRawatan = [
+    { id: "p1", kategori: "Suplemen Cair", nama: "Suplemen Cair Ternak Ayam 15ml", harga: 135000, beratGram: 120, img: "3.jpeg", desc: "Suplemen tetes 15ml untuk daya tahan tubuh, stamina optimal, dan pertumbuhan ternak ayam." },
+    { id: "p2", kategori: "Obat & Stamina", nama: "Obat Ayam Full Power (100 Tablet)", harga: 95000, beratGram: 150, img: "2.jpeg", desc: "Tablet bersegel untuk membantu mengatasi penyakit, memulihkan kondisi, dan menjaga stamina ternak." },
+    { id: "p3", kategori: "Vitamin Tablet", nama: "Suplemen Ternak Ayam (12 Tablet)", harga: 45000, beratGram: 80, img: "1.jpeg", desc: "Tablet suplemen untuk daya tahan tubuh, pertumbuhan, dan produktivitas ayam agar lebih sehat dan tangguh." },
+    { id: "p4", kategori: "Calcium & B-Complex", nama: "Calcium + B-Complex (Avibone 10 Kapsul)", harga: 80000, beratGram: 100, img: "4.jpeg", desc: "Membantu mencegah penyakit pada ayam, meningkatkan daya tahan tubuh, dan mempercepat kesembuhan." },
+    { id: "p5", kategori: "Suplemen Cair", nama: "Mineral dan Kalsium Ayam 1 Liter", harga: 45000, beratGram: 1100, img: "mineral-kalsium-ayam-1l.jpeg", desc: "Suplemen mineral dan kalsium cair 1 liter untuk mendukung kekuatan tulang dan cangkang serta produktivitas ayam." },
+    { id: "p6", kategori: "Suplemen Cair", nama: "Elektrolit Ayam 1 Liter", harga: 40000, beratGram: 1100, img: "elektrolit-ayam-1l.jpeg", desc: "Suplemen elektrolit cair 1 liter untuk membantu menjaga keseimbangan cairan dan elektrolit pada ayam." }
+];
+
+function getProdukRawatanList() {
+    const saved = readStorageJson("jf_products_v2", null);
+    if (!Array.isArray(saved)) {
+        jfStorage.setItem("jf_products_v2", JSON.stringify(defaultProdukRawatan));
+        return defaultProdukRawatan;
+    }
+
+    const products = saved.filter(product => product && product.id && product.nama && product.img);
+    const newProducts = defaultProdukRawatan.filter(product =>
+        (product.id === "p5" || product.id === "p6") && !products.some(savedProduct => savedProduct.id === product.id)
+    );
+    if (newProducts.length === 0) return products;
+
+    const merged = [...products, ...newProducts];
+    jfStorage.setItem("jf_products_v2", JSON.stringify(merged));
+    return merged;
+}
+
+function formatHarga(rp) {
+    return (jfStorage.getItem("jf_currency") || "IDR") === "USD" ? "$" + (rp / KURS_USD).toFixed(2) : "Rp " + rp.toLocaleString("id-ID");
+}
+function toggleCurrency() {
+    jfStorage.setItem("jf_currency", (jfStorage.getItem("jf_currency") || "IDR") === "IDR" ? "USD" : "IDR");
+    renderAll();
+}
+function getCart() { return readStorageJson("jf_cart", []); }
+function saveCart(cart) { jfStorage.setItem("jf_cart", JSON.stringify(cart)); renderAll(); }
+
+function tambahProdukRawatan(id) {
+    const prod = getProdukRawatanList().find(p => p.id === id);
+    if (!prod) return;
+    const cart = getCart();
+    const ada = cart.find(i => i.id === id);
+    if (ada) ada.qty += 1; else cart.push({ id: prod.id, nama: prod.nama, harga: prod.harga, beratGram: prod.beratGram, qty: 1, catatan: "" });
+    saveCart(cart);
+    document.getElementById("toastRawatan").textContent = `✓ "${prod.nama}" masuk ke keranjang bersama. Lanjutkan checkout di bagian bawah.`;
+}
+
+function renderProdukRawatan() {
+    const produkRawatan = getProdukRawatanList();
+    const photos = readStorageJson("jf_custom_photos", {});
+    document.getElementById("rawatanProdukList").innerHTML = produkRawatan.map(p => `
+        <div class="item-card">
+            <div class="item-left">
+                <img src="${photos[p.id] || p.img}" alt="${p.nama}">
+                <div>
+                    <span class="prod-cat">${p.kategori || "Produk perawatan"}</span><br>
+                    <strong>${p.nama}</strong> — <span class="price">${formatHarga(p.harga)}</span> (${p.beratGram}g)
+                    <div class="item-meta">${p.desc || "Ikuti petunjuk penggunaan pada kemasan."}</div>
+                </div>
+            </div>
+            <button type="button" class="btn btn-add" onclick="tambahProdukRawatan('${p.id}')">
+                <svg class="cart-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 10.2a2 2 0 0 0 2 1.6h7.9a2 2 0 0 0 1.9-1.4L21 8H7"></path><circle cx="9.5" cy="19" r="1"></circle><circle cx="18" cy="19" r="1"></circle></svg>
+                Tambah ke Keranjang
+            </button>
+        </div>
+    `).join("");
+}
+
+function renderOrderItemsSummary() {
+    const cart = getCart();
+    const box = document.getElementById("rawatanItemSummary");
+
+    if (!cart.length) {
+        box.innerHTML = `<p style="color:var(--muted); font-size:0.9rem;">Keranjang masih kosong. Pilih produk di <a href="katalog.html" style="text-decoration:underline; font-weight:700;">Katalog</a> atau tambahkan produk dari panduan di atas.</p>`;
+        return;
+    }
+
+    const subtotal = cart.reduce((acc, item) => acc + item.harga * item.qty, 0);
+    box.innerHTML = `
+        ${cart.map((i, idx) => `
+            <div class="checkout-item-line">
+                <div><strong>${idx + 1}. ${i.nama}</strong> <span style="color:var(--muted);">(${i.qty}x)</span></div>
+                <strong style="color:#b4690e;">${formatHarga(i.harga * i.qty)}</strong>
+            </div>
+        `).join("")}
+        <div class="summary-line" style="margin-top:8px; padding-top:8px; border-top:1px solid #e6e1d6;">
+            <span>Subtotal</span><strong>${formatHarga(subtotal)}</strong>
+        </div>
+    `;
+}
+
+function renderAll() {
+    const totalQty = getCart().reduce((a, b) => a + b.qty, 0);
+    const navCartLink = document.getElementById("navCartLink");
+    const headerCartCount = document.querySelector(".header-cart-count");
+    const currencyToggle = document.getElementById("currToggle");
+    if (navCartLink) navCartLink.textContent = `Keranjang (${totalQty})`;
+    if (headerCartCount) headerCartCount.textContent = totalQty;
+    if (currencyToggle) currencyToggle.textContent = (jfStorage.getItem("jf_currency") || "IDR") === "IDR" ? "IDR (Rp)" : "USD ($)";
+    renderProdukRawatan();
+    renderOrderItemsSummary();
+}
+renderAll();
+</script>
+<script src="header.js"></script>
+<script src="footer.js"></script>
+</body>
+</html>

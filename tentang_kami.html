@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+        const setLayoutViewportWidth = () => {
+            document.documentElement.style.setProperty("--layout-viewport-width", `${document.documentElement.clientWidth}px`);
+        };
+        setLayoutViewportWidth();
+        new ResizeObserver(setLayoutViewportWidth).observe(document.documentElement);
+        window.addEventListener("resize", setLayoutViewportWidth);
+    </script>
+    <meta name="description" content="Kenali Jagoan Farma, katalog produk unggas, panduan perawatan, dan alur pemesanan yang jelas.">
+    <title>Tentang Kami — Jagoan Farma</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="promo-bar">Tentang Jagoan Farma • <span>Produk unggas, panduan rawatan, dan alur belanja yang jelas</span></div>
+
+<div class="wrap">
+    <header class="topbar">
+        <a href="beranda.html" class="brand">
+            <img class="brand-logo" src="jagoan-farma-logo.png" alt="Jagoan Farma - Apotek & Nutrisi Unggas">
+        </a>
+        <nav class="nav">
+            <a href="beranda.html">Beranda</a>
+            <a href="tentang_kami.html" class="active">Tentang Kami</a>
+            <a href="katalog.html">Katalog Obat</a>
+            <a href="panduan_rawatan.html">Rawatan & Luka</a>
+            <a href="informasi_penyakit.html">Penyakit & Nutrisi</a>
+            <a href="pengaduan.html">Pengaduan</a>
+            <a href="checkout.html" id="navCartLink">Keranjang (0)</a>
+        </nav>
+        <div class="header-actions">
+            <a href="checkout.html" class="header-cart" aria-label="Buka keranjang">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M3 4h2l2.2 10.2a2 2 0 0 0 2 1.6h7.9a2 2 0 0 0 1.9-1.4L21 8H7"></path>
+                    <circle cx="9.5" cy="19" r="1"></circle>
+                    <circle cx="18" cy="19" r="1"></circle>
+                </svg>
+                <span class="header-cart-label">Keranjang</span>
+                <span class="header-cart-count">0</span>
+            </a>
+        </div>
+    </header>
+
+    <main>
+        <section class="page-hero about-hero" data-hero-photo="about-hero.jpeg">
+            <span class="hero-tag">MENGENAL JAGOAN FARMA</span>
+            <h1>Teman memilih kebutuhan perawatan unggas dengan lebih jelas</h1>
+            <p>Jagoan Farma menghubungkan katalog produk, panduan perawatan, dan keranjang bersama dalam satu alur yang mudah diikuti.</p>
+            <div class="about-actions">
+                <a class="btn btn-gold" href="katalog.html">Jelajahi Katalog</a>
+                <a class="btn btn-light" href="panduan_rawatan.html">Lihat Panduan Rawatan</a>
+            </div>
+        </section>
+
+        <section class="info-panel about-intro">
+            <div>
+                <span class="pill-gold">SIAPA KAMI</span>
+                <h2>Berangkat dari kebutuhan pemilik dan perawat unggas</h2>
+                <p>Memilih produk perawatan seharusnya tidak membingungkan. Karena itu, situs Jagoan Farma menata informasi produk, foto, dan harga dalam katalog, lalu menyediakan panduan agar pengunjung dapat memahami langkah berikutnya.</p>
+                <p>Setelah memilih, produk dari Katalog maupun Rawatan & Luka masuk ke keranjang yang sama. Pelanggan dapat meninjau jumlah, tujuan, estimasi ongkir, dan total sebelum menyusun pesan pesanan.</p>
+            </div>
+            <aside class="about-highlight">
+                <span>Fokus kami</span>
+                <strong>Informasi yang mudah dipahami dan alur belanja yang saling terhubung.</strong>
+                <a href="checkout.html">Lihat cara kerja keranjang <span aria-hidden="true">→</span></a>
+            </aside>
+        </section>
+
+        <section class="section-head about-section-head">
+            <div>
+                <span class="pill-gold">YANG KAMI UTAMAKAN</span>
+                <h2>Pengalaman yang rapi dari awal hingga akhir</h2>
+                <p>Setiap bagian situs membantu pengunjung bergerak dari mencari informasi sampai meninjau pesanan.</p>
+            </div>
+        </section>
+
+        <section class="grid-3 about-values" aria-label="Prinsip layanan Jagoan Farma">
+            <article class="card">
+                <div class="card-icon">01</div>
+                <h3>Informasi terarah</h3>
+                <p>Katalog menampilkan pilihan produk, sedangkan halaman panduan membantu mengenali kebutuhan perawatan.</p>
+            </article>
+            <article class="card">
+                <div class="card-icon">02</div>
+                <h3>Belanja terhubung</h3>
+                <p>Produk dari katalog dan panduan berkumpul di satu keranjang agar pilihan tidak tercecer.</p>
+            </article>
+            <article class="card">
+                <div class="card-icon">03</div>
+                <h3>Rincian dapat ditinjau</h3>
+                <p>Jumlah, tujuan penerimaan, estimasi ongkir, dan total ditinjau sebelum pesanan dilanjutkan ke WhatsApp.</p>
+            </article>
+        </section>
+
+        <section class="plugin-box about-flow">
+            <span class="pill-gold">CARA MENGGUNAKAN SITUS</span>
+            <h2>Empat langkah sederhana</h2>
+            <p class="about-section-copy">Mulai dari kebutuhan unggas, lalu lanjutkan sesuai informasi yang tersedia.</p>
+            <div class="about-steps">
+                <article class="about-step">
+                    <span class="about-step-number">01</span>
+                    <h3>Kenali kebutuhan</h3>
+                    <p>Baca panduan perawatan atau informasi penyakit dan nutrisi untuk mendapatkan gambaran awal.</p>
+                    <a href="panduan_rawatan.html">Buka panduan <span aria-hidden="true">→</span></a>
+                </article>
+                <article class="about-step">
+                    <span class="about-step-number">02</span>
+                    <h3>Pilih produk</h3>
+                    <p>Bandingkan nama, foto, dan harga produk di katalog sebelum menambahkannya.</p>
+                    <a href="katalog.html">Lihat katalog <span aria-hidden="true">→</span></a>
+                </article>
+                <article class="about-step">
+                    <span class="about-step-number">03</span>
+                    <h3>Periksa keranjang</h3>
+                    <p>Atur jumlah, tentukan tujuan penerimaan, dan periksa ringkasan pembayaran.</p>
+                    <a href="checkout.html">Buka keranjang <span aria-hidden="true">→</span></a>
+                </article>
+                <article class="about-step">
+                    <span class="about-step-number">04</span>
+                    <h3>Lanjutkan komunikasi</h3>
+                    <p>Pesanan atau pengaduan diteruskan ke WhatsApp agar detailnya dapat diperiksa kembali.</p>
+                    <a href="pengaduan.html">Pusat pengaduan <span aria-hidden="true">→</span></a>
+                </article>
+            </div>
+        </section>
+
+        <section class="grid-2 about-support">
+            <article class="info-panel">
+                <span class="pill-gold">PENGGUNAAN YANG BIJAK</span>
+                <h2>Utamakan kondisi dan kebutuhan unggas</h2>
+                <p>Informasi di situs ini bersifat umum dan tidak menggantikan pemeriksaan dokter hewan. Ikuti petunjuk pada kemasan produk. Jika unggas sakit, gejalanya memburuk, atau Anda ragu menentukan perawatan, konsultasikan dengan dokter hewan.</p>
+                <a class="btn btn-soft" href="informasi_penyakit.html">Baca Penyakit & Nutrisi</a>
+            </article>
+            <aside class="info-panel about-contact">
+                <span class="pill-gold">ADA YANG INGIN DITANYAKAN?</span>
+                <h2>Kami siap menerima pesan Anda</h2>
+                <p>Untuk pertanyaan pesanan atau bantuan memilih halaman yang tepat, hubungi Jagoan Farma melalui WhatsApp atau kirim detail melalui formulir pengaduan.</p>
+                <div class="about-contact-actions">
+                    <a class="btn btn-green" href="https://wa.me/6285790462722" target="_blank" rel="noopener">Hubungi WhatsApp</a>
+                    <a class="btn btn-soft" href="pengaduan.html">Buka Pengaduan</a>
+                </div>
+            </aside>
+        </section>
+
+        <section class="page-hero about-final">
+            <span class="hero-tag">MULAI DARI SINI</span>
+            <h2>Temukan panduan, pilih produk, lalu periksa pesanan Anda.</h2>
+            <div class="about-actions">
+                <a class="btn btn-gold" href="katalog.html">Mulai dari Katalog</a>
+                <a class="btn btn-light" href="checkout.html">Lihat Keranjang</a>
+            </div>
+        </section>
+    </main>
+</div>
+
+<script src="header.js"></script>
+<script src="footer.js"></script>
+</body>
+</html>

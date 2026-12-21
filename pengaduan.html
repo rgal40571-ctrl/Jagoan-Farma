@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+        const setLayoutViewportWidth = () => {
+            document.documentElement.style.setProperty("--layout-viewport-width", `${document.documentElement.clientWidth}px`);
+        };
+        setLayoutViewportWidth();
+        new ResizeObserver(setLayoutViewportWidth).observe(document.documentElement);
+        window.addEventListener("resize", setLayoutViewportWidth);
+    </script>
+    <title>Jagoan Farma - Pengaduan Pelanggan</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="promo-bar">
+        Bantuan Produk & Pesanan • <span>Tim Jagoan Farma siap menindaklanjuti laporan Anda</span>
+    </div>
+
+    <div class="wrap">
+        <header class="topbar">
+            <a href="beranda.html" class="brand">
+                <img class="brand-logo" src="jagoan-farma-logo.png" alt="Jagoan Farma - Apotek & Nutrisi Unggas">
+            </a>
+            <nav class="nav">
+                <a href="beranda.html">Beranda</a>
+                <a href="tentang_kami.html">Tentang Kami</a>
+                <a href="katalog.html">Katalog Obat</a>
+                <a href="panduan_rawatan.html">Rawatan & Luka</a>
+                <a href="informasi_penyakit.html">Penyakit & Nutrisi</a>
+                <a href="pengaduan.html" class="active">Pengaduan</a>
+                <a href="checkout.html" id="navCartLink">Keranjang (0)</a>
+            </nav>
+            <div class="header-actions">
+                <a href="checkout.html" class="header-cart" aria-label="Buka keranjang">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M3 4h2l2.2 10.2a2 2 0 0 0 2 1.6h7.9a2 2 0 0 0 1.9-1.4L21 8H7"></path>
+                        <circle cx="9.5" cy="19" r="1"></circle>
+                        <circle cx="18" cy="19" r="1"></circle>
+                    </svg>
+                    <span class="header-cart-label">Keranjang</span>
+                    <span class="header-cart-count">0</span>
+                </a>
+            </div>
+        </header>
+
+        <section class="page-hero" data-hero-photo="complaint-hero.jpeg">
+            <span class="pill-gold">LAYANAN PENGADUAN PELANGGAN</span>
+            <h1>Butuh bantuan tentang produk atau pesanan?</h1>
+            <p>Pilih produk dari katalog jika berkaitan, ceritakan kendalanya, lalu kirim laporan ke WhatsApp Jagoan Farma untuk ditindaklanjuti.</p>
+        </section>
+
+        <div class="complaint-layout">
+            <section class="plugin-box">
+                <span class="pill-gold">FORMULIR PENGADUAN</span>
+                <h2 style="color:var(--accent); margin-bottom:18px;">Detail Laporan</h2>
+                <p class="complaint-intro">Laporan produk akan menyertakan pilihan produk katalog. Untuk panduan perawatan umum, kunjungi halaman Rawatan & Luka.</p>
+
+                <form id="complaintForm" class="complaint-form">
+                    <div>
+                        <label for="complaintName">Nama Lengkap</label>
+                        <input type="text" id="complaintName" placeholder="Masukkan nama Anda" required>
+                    </div>
+                    <div>
+                        <label for="complaintPhone">Nomor WhatsApp</label>
+                        <input type="tel" id="complaintPhone" placeholder="Contoh: 0812..." required>
+                    </div>
+                    <div>
+                        <label for="complaintCategory">Kategori Pengaduan</label>
+                        <select id="complaintCategory" required>
+                            <option value="">Pilih kategori</option>
+                            <option value="Produk tidak sesuai">Produk tidak sesuai</option>
+                            <option value="Pengiriman terlambat">Pengiriman terlambat</option>
+                            <option value="Kemasan atau produk rusak">Kemasan atau produk rusak</option>
+                            <option value="Pesanan belum diterima">Pesanan belum diterima</option>
+                            <option value="Pembayaran atau refund">Pembayaran atau refund</option>
+                            <option value="Pertanyaan penggunaan produk">Pertanyaan penggunaan produk</option>
+                            <option value="Pelayanan pelanggan">Pelayanan pelanggan</option>
+                            <option value="Lainnya">Lainnya</option>
+                        </select>
+                    </div>
+                    <fieldset class="full complaint-product-field">
+                        <legend>Produk terkait <span>(opsional)</span></legend>
+                        <p class="complaint-hint">Pilih foto produk yang sesuai dengan laporan Anda.</p>
+                        <div id="complaintProductList" class="complaint-product-grid" role="radiogroup" aria-label="Pilih produk terkait"></div>
+                    </fieldset>
+                    <div>
+                        <label for="complaintOrder">Nomor Pesanan <span style="color:var(--muted);">(opsional)</span></label>
+                        <input type="text" id="complaintOrder" placeholder="Contoh: JF-20261222-XXXXXXX">
+                        <p class="complaint-hint" id="complaintOrderHint">
+                            Nomor pesanan terakhir dari perangkat ini akan terisi otomatis jika tersedia.
+                        </p>
+                    </div>
+                    <div class="full">
+                        <label for="complaintSubject">Judul Pengaduan</label>
+                        <input type="text" id="complaintSubject" placeholder="Ringkasan singkat masalah" required>
+                    </div>
+                    <div class="full">
+                        <label for="complaintMessage">Ceritakan Kejadian</label>
+                        <textarea id="complaintMessage" placeholder="Tuliskan kronologi, tanggal kejadian, dan harapan penyelesaian Anda." required></textarea>
+                    </div>
+                    <div class="full check-row">
+                        <input type="checkbox" id="complaintConsent" required>
+                        <label for="complaintConsent" style="margin:0; font-weight:600;">
+                            Saya memastikan data yang disampaikan benar dan dapat digunakan untuk proses tindak lanjut.
+                        </label>
+                    </div>
+                    <div class="full">
+                        <button type="submit" class="btn btn-wa complaint-submit">Kirim Pengaduan ke WhatsApp</button>
+                        <div id="complaintStatus" class="complaint-status" role="status"></div>
+                    </div>
+                </form>
+            </section>
+
+            <aside class="card complaint-aside">
+                <div class="contact-card">
+                    <h3>Informasi Pelayanan</h3>
+                    <p style="color:var(--muted); font-size:0.88rem;">
+                        Alur: pilih kategori, pilih produk terkait dari katalog, lalu kirim detail laporan melalui WhatsApp. Pertanyaan perawatan umum dapat melihat panduan Rawatan & Luka.
+                    </p>
+                    <div class="contact-list">
+                        <div class="contact-item"><strong>WA</strong><span>0857-9046-2722</span></div>
+                        <div class="contact-item"><strong>Jam</strong><span>Senin - Sabtu, 08.00 - 17.00 WIB</span></div>
+                        <div class="contact-item"><strong>Respon</strong><span>Umumnya 1 x 24 jam kerja</span></div>
+                    </div>
+                    <a class="btn btn-soft complaint-submit" style="margin-bottom:10px;" href="panduan_rawatan.html">Buka Panduan Rawatan & Luka</a>
+                    <a class="btn btn-soft complaint-submit" href="checkout.html">Lihat Pesanan & Keranjang</a>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_PREFIX = "jagoanfarma:";
+        const defaultProducts = [
+            { id: "p1", nama: "Suplemen Cair Ternak Ayam 15ml", img: "3.jpeg" },
+            { id: "p2", nama: "Obat Ayam Full Power (100 Tablet)", img: "2.jpeg" },
+            { id: "p3", nama: "Suplemen Ternak Ayam (12 Tablet)", img: "1.jpeg" },
+            { id: "p4", nama: "Calcium + B-Complex (Avibone 10 Kapsul)", img: "4.jpeg" },
+            { id: "p5", nama: "Mineral dan Kalsium Ayam 1 Liter", img: "mineral-kalsium-ayam-1l.jpeg" },
+            { id: "p6", nama: "Elektrolit Ayam 1 Liter", img: "elektrolit-ayam-1l.jpeg" }
+        ];
+
+        function getComplaintProducts() {
+            try {
+                const saved = JSON.parse(localStorage.getItem(STORAGE_PREFIX + "jf_products_v2"));
+                const products = Array.isArray(saved)
+                    ? saved.filter(product => product && product.id && product.nama && product.img)
+                    : defaultProducts;
+                return [...products, ...defaultProducts.filter(product =>
+                    (product.id === "p5" || product.id === "p6") && !products.some(item => item.id === product.id)
+                )];
+            } catch (error) {
+                console.error("Produk katalog tidak dapat dibaca untuk formulir pengaduan.", error);
+                return defaultProducts;
+            }
+        }
+
+        function renderComplaintProducts() {
+            const list = document.getElementById("complaintProductList");
+            let photos = {};
+            try {
+                const savedPhotos = JSON.parse(localStorage.getItem(STORAGE_PREFIX + "jf_custom_photos"));
+                if (savedPhotos && typeof savedPhotos === "object" && !Array.isArray(savedPhotos)) photos = savedPhotos;
+            } catch (error) {
+                console.error("Foto kustom katalog tidak dapat dibaca.", error);
+            }
+
+            getComplaintProducts().forEach(product => {
+                const label = document.createElement("label");
+                label.className = "complaint-product-option";
+
+                const input = document.createElement("input");
+                input.type = "radio";
+                input.name = "complaintProduct";
+                input.value = product.id;
+                input.addEventListener("change", function () {
+                    list.querySelectorAll(".complaint-product-option").forEach(option => option.classList.remove("selected"));
+                    label.classList.add("selected");
+                });
+
+                const image = document.createElement("img");
+                image.src = photos[product.id] || product.img;
+                image.alt = product.nama;
+                image.loading = "lazy";
+
+                const name = document.createElement("span");
+                name.textContent = product.nama;
+
+                label.append(input, image, name);
+                list.appendChild(label);
+            });
+        }
+
+        function getLatestOrderCode() {
+            try {
+                const savedOrder = JSON.parse(localStorage.getItem(STORAGE_PREFIX + "jf_last_order"));
+                if (savedOrder && typeof savedOrder.kode === "string") return savedOrder.kode;
+            } catch (error) {
+                console.error("Nomor pesanan terakhir tidak dapat dibaca.", error);
+            }
+
+            try {
+                const savedOrders = JSON.parse(localStorage.getItem(STORAGE_PREFIX + "jf_orders"));
+                if (Array.isArray(savedOrders)) {
+                    const latestOrder = savedOrders.find(order => order && typeof order.kode === "string");
+                    return latestOrder ? latestOrder.kode : "";
+                }
+            } catch (error) {
+                console.error("Riwayat pesanan tidak dapat dibaca.", error);
+            }
+            return "";
+        }
+
+        function prefillComplaintOrder() {
+            const orderCode = getLatestOrderCode();
+            if (!orderCode) return;
+
+            document.getElementById("complaintOrder").value = orderCode;
+            document.getElementById("complaintOrderHint").textContent =
+                "Terisi otomatis dari pesanan terakhir pada perangkat ini. Pastikan nomornya sesuai laporan.";
+        }
+
+        function updateCartCount() {
+            try {
+                const cart = JSON.parse(localStorage.getItem(STORAGE_PREFIX + "jf_cart")) || [];
+                const count = cart.reduce((sum, item) => sum + (Number(item.qty) || 0), 0);
+                const link = document.getElementById("navCartLink");
+                if (link) link.textContent = "Keranjang (" + count + ")";
+            } catch (error) {
+                console.error("Jumlah keranjang tidak dapat diperbarui.", error);
+            }
+        }
+
+        document.getElementById("complaintForm").addEventListener("submit", function (event) {
+            event.preventDefault();
+
+            const name = document.getElementById("complaintName").value.trim();
+            const phone = document.getElementById("complaintPhone").value.trim();
+            const category = document.getElementById("complaintCategory").value;
+            const order = document.getElementById("complaintOrder").value.trim() || "-";
+            const subject = document.getElementById("complaintSubject").value.trim();
+            const message = document.getElementById("complaintMessage").value.trim();
+            const selectedProduct = document.querySelector('input[name="complaintProduct"]:checked');
+            const selectedCatalogProduct = selectedProduct
+                ? getComplaintProducts().find(product => product.id === selectedProduct.value)
+                : null;
+            const productName = selectedCatalogProduct ? selectedCatalogProduct.nama : "Tidak terkait produk tertentu";
+
+            const text =
+                "*PENGADUAN PELANGGAN JAGOAN FARMA*\n\n" +
+                "*Nama:* " + name + "\n" +
+                "*Nomor WhatsApp:* " + phone + "\n" +
+                "*Kategori:* " + category + "\n" +
+                "*Produk terkait:* " + productName + "\n" +
+                "*Nomor Pesanan:* " + order + "\n" +
+                "*Judul:* " + subject + "\n\n" +
+                "*Detail:* \n" + message + "\n\n" +
+                "Mohon ditindaklanjuti. Terima kasih.";
+
+            const whatsappUrl = "https://wa.me/6285790462722?text=" + encodeURIComponent(text);
+            const whatsappWindow = window.open(whatsappUrl, "_blank");
+            if (whatsappWindow) whatsappWindow.opener = null;
+            const status = document.getElementById("complaintStatus");
+            status.textContent = whatsappWindow
+                ? "WhatsApp terbuka dengan detail laporan. Periksa kembali isi pesan, lalu tekan Kirim."
+                : "Browser memblokir tab WhatsApp. Buka tautan di bawah untuk mengirim laporan.";
+            if (!whatsappWindow) {
+                const link = document.createElement("a");
+                link.href = whatsappUrl;
+                link.target = "_blank";
+                link.rel = "noopener";
+                link.textContent = "Buka WhatsApp untuk mengirim pengaduan";
+                status.append(" ", link);
+            }
+        });
+
+        renderComplaintProducts();
+        prefillComplaintOrder();
+        updateCartCount();
+    </script>
+    <script src="header.js"></script>
+    <script src="footer.js"></script>
+</body>
+</html>
